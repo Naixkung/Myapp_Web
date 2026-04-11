@@ -16,13 +16,11 @@ jobs:
         run: dotnet publish -c Release -o ./publish
 
       - name: Stop App Pool
-        run: C:\Windows\System32\inetsrv\appcmd stop apppool /apppool.name:"MyApp"
+        run: C:\Windows\System32\inetsrv\appcmd stop apppool /apppool.name:"${{ secrets.APP_POOL_NAME }}"
         continue-on-error: true
-        env:
-          DUMMY: ${{ secrets.DUMMY_SECRET }}
 
       - name: Copy files
         run: xcopy /E /I /Y /Q "publish\*" "C:\inetpub\MyApp\"
 
       - name: Start App Pool
-        run: C:\Windows\System32\inetsrv\appcmd start apppool /apppool.name:"MyApp"
+        run: C:\Windows\System32\inetsrv\appcmd start apppool /apppool.name:"${{ secrets.APP_POOL_NAME }}"
