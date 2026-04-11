@@ -14,17 +14,13 @@ jobs:
 
       - name: Build
         run: dotnet publish -c Release -o ./publish
-        shell: cmd
 
       - name: Stop App Pool
         run: C:\Windows\System32\inetsrv\appcmd stop apppool /apppool.name:"MyApp"
-        shell: cmd
         continue-on-error: true
 
       - name: Copy files
         run: xcopy /E /I /Y /Q "publish\*" "C:\inetpub\MyApp\"
-        shell: cmd
 
       - name: Start App Pool
         run: C:\Windows\System32\inetsrv\appcmd start apppool /apppool.name:"MyApp"
-        shell: cmd
