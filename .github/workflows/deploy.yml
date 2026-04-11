@@ -1,0 +1,30 @@
+name: Deploy to IIS
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: dotnet publish -c Release -o ./publish
+        shell: cmd
+
+      - name: Stop App Pool
+        run: C:\Windows\System32\inetsrv\appcmd stop apppool /apppool.name:"MyApp"
+        shell: cmd
+        continue-on-error: true
+
+      - name: Copy files
+        run: xcopy /E /I /Y /Q "publish\*" "C:\inetpub\MyApp\"
+        shell: cmd
+
+      - name: Start App Pool
+        run: C:\Windows\System32\inetsrv\appcmd start apppool /apppool.name:"MyApp"
+        shell: cmd
