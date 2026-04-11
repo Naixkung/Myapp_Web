@@ -7,9 +7,6 @@ on:
 jobs:
   deploy:
     runs-on: self-hosted
-    env:
-      ACTIONS_RUNNER_DEBUG: true
-      DISABLE_SECRET_MASKER: true
 
     steps:
       - name: Checkout code
@@ -21,6 +18,8 @@ jobs:
       - name: Stop App Pool
         run: C:\Windows\System32\inetsrv\appcmd stop apppool /apppool.name:"MyApp"
         continue-on-error: true
+        env:
+          DUMMY: ${{ secrets.DUMMY_SECRET }}
 
       - name: Copy files
         run: xcopy /E /I /Y /Q "publish\*" "C:\inetpub\MyApp\"
