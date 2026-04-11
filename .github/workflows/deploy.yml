@@ -7,8 +7,6 @@ on:
 jobs:
   deploy:
     runs-on: self-hosted
-    env:
-      DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
 
     steps:
       - name: Checkout code
@@ -16,13 +14,16 @@ jobs:
 
       - name: Build
         run: dotnet publish -c Release -o ./publish
+        shell: bash
 
       - name: Stop App Pool
-        run: C:\Windows\System32\inetsrv\appcmd stop apppool /apppool.name:"${{ secrets.APP_POOL_NAME }}"
-        continue-on-error: true
-
+        run: C:/Windows/System32/inetsrv/appcmd stop apppool /apppool.name:"MyApp" || true
+        shell: bash
+        
       - name: Copy files
-        run: xcopy /E /I /Y /Q "publish\*" "C:\inetpub\MyApp\"
+        run: cp -r ./publish/* /c/inetpub/MyApp/
+        shell: bash
 
       - name: Start App Pool
-        run: C:\Windows\System32\inetsrv\appcmd start apppool /apppool.name:"${{ secrets.APP_POOL_NAME }}"
+        run: C:/Windows/System32/inetsrv/appcmd start apppool /apppool.name:"MyApp"
+        shell: bash
